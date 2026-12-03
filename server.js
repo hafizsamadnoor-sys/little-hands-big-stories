@@ -406,7 +406,7 @@ CREATE TABLE IF NOT EXISTS books (
 );
 -- Twelfth Gala (12 days, 12 programs, Nov 2026 — Samad): challenge points
 -- live ONLY here, never in points_log / Points Board / clubs / certificates.
--- gala_players: the 28 playing boys + team; the coordinator is a student
+-- gala_players: the playing boys + team; the coordinator is a student
 -- who is NOT a player (is_coordinator=1, no team row). gala_scores: one
 -- 0-10 score per player per day (Day 1-12 only, no dates).
 CREATE TABLE IF NOT EXISTS gala_players (
@@ -2200,13 +2200,13 @@ app.get("/api/teacher/gala/setup", requireTeacher, (req, res) => {
   const setup = db.prepare("SELECT student_id, team, is_coordinator FROM gala_players").all();
   res.json({ students, setup });
 });
-// Teacher: save the Gala setup — 28 players (team Door/Window) + 1 coordinator.
+// Teacher: save the Gala setup — players (team Door/Window) + 1 coordinator.
 // Replaces the whole setup. Scores of boys who stop being players are removed.
 app.post("/api/teacher/gala/setup", requireTeacher, (req, res) => {
   const body = req.body || {};
   const players = Array.isArray(body.players) ? body.players : [];
   const coordinatorId = body.coordinator_id ? Number(body.coordinator_id) : null;
-  if (players.length > 28) return res.status(400).json({ error: "At most 28 boys can play." });
+  if (players.length > 38) return res.status(400).json({ error: "At most 38 boys can play." });
   const ids = new Set();
   for (const p of players) {
     const sid = Number(p.student_id);
@@ -2217,7 +2217,7 @@ app.post("/api/teacher/gala/setup", requireTeacher, (req, res) => {
     ids.add(sid);
   }
   if (coordinatorId) {
-    if (ids.has(coordinatorId)) return res.status(400).json({ error: "The coordinator does not play — pick a boy who is not in the 28." });
+    if (ids.has(coordinatorId)) return res.status(400).json({ error: "The coordinator does not play — pick a boy who is not a player." });
     const s = db.prepare("SELECT id FROM users WHERE id=? AND role='student'").get(coordinatorId);
     if (!s) return res.status(400).json({ error: "Unknown coordinator." });
   }
@@ -2242,7 +2242,7 @@ app.post("/api/teacher/gala/scores", requireTeacher, (req, res) => {
   if (prog !== null && (!Number.isInteger(prog) || prog < 0 || prog > 11)) return res.status(400).json({ error: "Program must be one of the 12 programs." });
   const scores = Array.isArray(body.scores) ? body.scores : [];
   const playerIds = new Set(db.prepare("SELECT student_id FROM gala_players WHERE is_coordinator = 0").all().map(r => r.student_id));
-  if (!playerIds.size) return res.status(400).json({ error: "Set up the 28 players first (Twelfth Gala → Setup)." });
+  if (!playerIds.size) return res.status(400).json({ error: "Set up the players first (Twelfth Gala → Setup)." });
   const upsert = db.prepare(`INSERT INTO gala_scores (student_id, day, points, updated_at)
     VALUES (?,?,?, datetime('now'))
     ON CONFLICT(student_id, day) DO UPDATE SET points = excluded.points, updated_at = datetime('now')`);
