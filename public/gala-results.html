@@ -326,9 +326,9 @@ function boardHtml() {
   let rows = sb.map(row).join("");
   if (ub.length) rows += `<tr class="gsecrow"><td colspan="5">⏳ NOT SCORED YET — Day ${ld} (${ub.length} boy${ub.length === 1 ? "" : "s"})</td></tr>` + ub.map(row).join("");
   if (!rows) rows = `<tr><td colspan="5" class="muted">No boy matches that search.</td></tr>`;
-  return `<div class="card"><h3 style="margin-top:0">📊 Individual Scoreboard — All 28 Boys</h3>
+  return `<div class="card"><h3 style="margin-top:0">📊 Individual Scoreboard — All ${DATA.players.length} Boys</h3>
     <div class="gfilter"><input id="gsearch" type="search" placeholder="🔍 Search a boy…" value="${esc(searchQ)}" oninput="searchQ=this.value;renderBoard()">
-    ${["All", "Door", "Window"].map(t => `<button class="btn small ${filterTeam === t ? "" : "ghost"}" onclick="filterTeam='${t}';renderBoard()">${t === "All" ? "All 28" : t === "Door" ? "🚪 Door" : "🪟 Window"}</button>`).join("")}</div>
+    ${["All", "Door", "Window"].map(t => `<button class="btn small ${filterTeam === t ? "" : "ghost"}" onclick="filterTeam='${t}';renderBoard()">${t === "All" ? "All" : t === "Door" ? "🚪 Door" : "🪟 Window"}</button>`).join("")}</div>
     <div style="overflow-x:auto"><table class="gboard"><thead><tr><th>#</th><th>Boy</th><th>Team</th><th class="daycol">Day ${ld} · ${esc(prog.name || "")}</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="muted" style="font-size:.82rem;margin:10px 0 0">Tap any boy to see his score card. Boys not scored yet are never shown as 0. Gala points are separate from writing points.</p></div>`;
 }
@@ -529,10 +529,10 @@ function render() {
       <div class="inst">Noorul Huda Centre for Excellence, Madannoor</div>
       <h1>🏆 Twelfth Gala — Results 🎉</h1>
       <div class="sub">Little Hands, Big Stories • Twelfth Batch • S1 • Team Door vs Team Window</div>
-      <span class="gpill">${DATA.daysDone >= 12 ? "ALL 12 DAYS DONE 🎉" : "Day " + ld + " scoring still in progress · " + scoredN + " of 28 boys scored"}</span></div>
+      <span class="gpill">${DATA.daysDone >= 12 ? "ALL 12 DAYS DONE 🎉" : "Day " + ld + " scoring still in progress · " + scoredN + " of " + DATA.players.length + " boys scored"}</span></div>
     <div class="gstats">
       <div class="gstat"><b>Day ${ld} / 12</b><span>${DATA.daysDone >= 12 ? "Complete" : "In Progress"}</span></div>
-      <div class="gstat"><b>${scoredN} / 28</b><span>Boys Scored So Far</span></div>
+      <div class="gstat"><b>${scoredN} / ${DATA.players.length}</b><span>Boys Scored So Far</span></div>
       <div class="gstat"><b>${totalPts}</b><span>Total Points So Far</span></div>
       <div class="gstat"><b>${leadTeam}</b><span>Leading Team</span></div>
     </div>

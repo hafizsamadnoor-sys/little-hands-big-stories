@@ -1047,7 +1047,7 @@ async function vChallenges(p) {
 }
 
 // ── Twelfth Gala (Samad, Nov 2026) ──────────────────────────────
-// 12 days, 12 programs, 2:30–3:30 PM, Friday off. 28 boys play + 1
+// 12 days, 12 programs, 2:30–3:30 PM, Friday off. Boys play + 1
 // coordinator. Challenge points are SEPARATE from writing points — they
 // never touch the Points Board, clubs or certificates.
 let galaSub = "setup", galaDay = 1, galaScoreTeam = "All";
@@ -1098,7 +1098,7 @@ async function vGala(p) {
     const nPlay = students.filter(s => isPlayer(s)).length;
     const coordName = students.find(s => isCoord(s));
     html += `<div class="card"><h3>⚙️ Teams &amp; Coordinator</h3>
-      <p class="muted">Pick the 28 boys who play (tick the box), give each a team, and pick the coordinator (he does not play). ${hasSetup ? "" : "<b>Default shown: the first 28 in roster order, alternating teams, with the 29th boy as coordinator — change it before Day 1.</b>"} You can change this any time before Day 1. Boys who leave the teams lose their Gala scores.</p>
+      <p class="muted">Pick the boys who play (tick the box), give each a team, and pick the coordinator (he does not play). ${hasSetup ? "" : "<b>Default shown: the first 28 in roster order, alternating teams, with the 29th boy as coordinator — change it before Day 1.</b>"} You can change this any time before Day 1. Boys who leave the teams lose their Gala scores.</p>
       <p><b id="gsetup-count">${nPlay} playing · Team Door ${nDoor} · Team Window ${nWin} · Coordinator: ${coordName ? esc(coordName.display_name) : "—"}</b></p>
       <div style="overflow-x:auto"><table style="width:100%;font-size:.9rem">
       <tr><th>Play</th><th>Boy</th><th>Team</th><th>Coordinator</th></tr>
@@ -1114,7 +1114,7 @@ async function vGala(p) {
 
   if (galaSub === "scores") {
     if (!players.length) {
-      html += `<div class="card"><p class="muted">Set up the 28 players first (Setup tab), then enter scores here.</p></div>`;
+      html += `<div class="card"><p class="muted">Set up the players first (Setup tab), then enter scores here.</p></div>`;
     } else {
       const master = board.programs || [];
       const savedIdx = (() => { const dp = (board.dayPrograms || [])[galaDay - 1]; return dp ? (dp.day - 1) : (galaDay - 1); })();
@@ -1129,7 +1129,7 @@ async function vGala(p) {
           const done = (board.dayTotals || [])[d - 1] && board.dayTotals[d - 1].done;
           return `<button class="btn small ${galaDay === d ? "" : "ghost"}" data-gday="${d}">Day ${d}${done ? " ✓" : ""}</button>`;
         }).join("")}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px">${["All", "Door", "Window"].map(t => `<button class="btn small ${galaScoreTeam === t ? "" : "ghost"}" data-gsteam="${t}">${t === "All" ? "All 28" : t === "Door" ? "🚪 Door only" : "🪟 Window only"}</button>`).join("")}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px">${["All", "Door", "Window"].map(t => `<button class="btn small ${galaScoreTeam === t ? "" : "ghost"}" data-gsteam="${t}">${t === "All" ? "All" : t === "Door" ? "🚪 Door only" : "🪟 Window only"}</button>`).join("")}</div>
         <div style="overflow-x:auto"><table style="width:100%;font-size:.9rem">
         <tr><th>Boy</th><th>Team</th><th>Score (0–10)</th></tr>
         ${players.map(b => `<tr data-gsteam-row="${b.team}"${galaScoreTeam !== "All" && b.team !== galaScoreTeam ? ' style="display:none"' : ""}>
@@ -1201,7 +1201,7 @@ async function vGala(p) {
         <b>Day ${pr.day} — ${esc(pr.name)}</b> <span class="tag">${esc(pr.tag)}</span>
         <div class="muted" style="font-size:.9rem">${esc(pr.concept)}</div>
         <div style="font-size:.85rem;margin-top:2px">${ad.length ? `✅ Runs on: <b>Day ${ad.join(", Day ")}</b>` : "— Not run yet"}</div></div>`; }).join("")}
-      <p class="muted" style="font-size:.85rem;margin-top:10px">All whole-group: all 28 play every day, 60 minutes each, 0–10 points per boy per day. Programs don't always run in planned order — to change which program a day was, pick it in ✏️ Enter Scores.</p></div>`;
+      <p class="muted" style="font-size:.85rem;margin-top:10px">All whole-group: all play every day, 60 minutes each, 0–10 points per boy per day. Programs don't always run in planned order — to change which program a day was, pick it in ✏️ Enter Scores.</p></div>`;
   }
 
   p.innerHTML = html;
@@ -1239,7 +1239,7 @@ async function vGala(p) {
       .map(s => ({ student_id: s.id, team: document.getElementById("gteam-" + s.id).value }));
     const coordEl = document.querySelector("input[name=gcoord]:checked");
     const msg = document.getElementById("gala-setup-msg");
-    if (playersSel.length > 28) { if (msg) msg.textContent = "At most 28 boys can play — untick some."; return; }
+    if (playersSel.length > 38) { if (msg) msg.textContent = "At most 38 boys can play — untick some."; return; }
     if (playersSel.length === 0) { if (msg) msg.textContent = "Tick at least one boy to play."; return; }
     try {
       await api("POST", "/api/teacher/gala/setup", { players: playersSel, coordinator_id: coordEl ? +coordEl.value : null });
